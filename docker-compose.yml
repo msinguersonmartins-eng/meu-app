@@ -1,0 +1,49 @@
+version: "3.9"
+
+services:
+
+  postgres:
+    image: postgres:16
+    container_name: postgres_db
+    restart: always
+
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin
+      POSTGRES_DB: app
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    container_name: backend_app
+    restart: always
+
+    ports:
+      - "3001:3001"
+
+    depends_on:
+      - postgres
+
+    environment:
+      PORT: 3001
+      JWT_SECRET: segredo_super_forte_123
+      DATABASE_URL: postgresql://admin:admin@postgres:5432/app
+
+  frontend:
+    build: ./frontend
+    container_name: frontend_app
+    restart: always
+
+    ports:
+      - "5173:5173"
+
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
